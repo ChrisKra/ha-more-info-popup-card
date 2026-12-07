@@ -98,6 +98,27 @@ export const INACTIVE_STATES = [
 
 export const NUMBER_DEBOUNCE = 600;
 
+/**
+ * How long a select chip shows the chosen option before its entity reports
+ * it. Slow devices (a robot vacuum through its cloud) confirm after a second
+ * or more; without a confirmation the chip falls back to the real state.
+ */
+export const SELECT_PENDING_TIMEOUT = 5000;
+
+/**
+ * The pending select choices (`item index → value`) whose entity does not
+ * report them yet: the others are confirmed and can be dropped.
+ */
+export const unconfirmedSelects = (
+  pending: Record<number, string>,
+  current: (index: number) => string | undefined,
+): Record<number, string> =>
+  Object.fromEntries(
+    Object.entries(pending).filter(
+      ([index, value]) => current(Number(index)) !== value,
+    ),
+  );
+
 export const inferControlType = (item: ControlItemConfig): ControlType => {
   if (item.type) return item.type;
   if (item.attribute) return "select";

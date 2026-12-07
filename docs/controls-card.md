@@ -52,7 +52,7 @@ controls:
 
 ### The dropdown
 
-Options with their icons, current one highlighted.
+Options with their icons, current one highlighted. A chosen option shows at once, before the entity reports it (slow devices confirm after a second or more); without a confirmation within 5 seconds the chip goes back to the real state.
 
 ![The dropdown](images/select_open.png)
 

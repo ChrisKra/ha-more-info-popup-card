@@ -33,6 +33,8 @@ import {
   inferControlType,
   NUMBER_DEBOUNCE,
   normalizeOptions,
+  SELECT_PENDING_TIMEOUT,
+  unconfirmedSelects,
   splitAction,
   defaultShowArrow,
   type ControlItemConfig,
@@ -99,6 +101,14 @@ export class MoreInfoControlsCard extends LitElement {
   @state() accessor _pending: Record<number, number> = {};
 
   private _timers: Record<number, ReturnType<typeof setTimeout>> = {};
+
+  /**
+   * Optimistic options of select chips: shown from the click until the
+   * entity reports them (or `SELECT_PENDING_TIMEOUT`).
+   */
+  @state() accessor _pendingSelect: Record<number, string> = {};
+
+  private _selectTimers: Record<number, ReturnType<typeof setTimeout>> = {};
 
   public setConfig(config: ControlsCardConfig): void {
     if (!Array.isArray(config?.controls)) {
@@ -173,7 +183,41 @@ export class MoreInfoControlsCard extends LitElement {
       for (const { watcher } of this._watchers.values()) {
         watcher.hass = this.hass;
       }
+      this._settlePendingSelects();
     }
+  }
+
+  /** Drops the optimistic options the entities now report. */
+  private _settlePendingSelects() {
+    if (!Object.keys(this._pendingSelect).length || !this._config) return;
+    const rest = unconfirmedSelects(this._pendingSelect, (index) => {
+      const item = this._config!.controls[index];
+      const stateObj = item ? this._stateObj(item) : undefined;
+      return stateObj
+        ? this._selectSpec(item!, stateObj)?.value(stateObj)
+        : undefined;
+    });
+    for (const index of Object.keys(this._pendingSelect).map(Number)) {
+      if (!(index in rest)) {
+        clearTimeout(this._selectTimers[index]);
+        delete this._selectTimers[index];
+      }
+    }
+    if (Object.keys(rest).length !== Object.keys(this._pendingSelect).length) {
+      this._pendingSelect = rest;
+    }
+  }
+
+  /** Shows `value` on select chip `index` until it is confirmed. */
+  private _setPendingSelect(index: number, value: string) {
+    this._pendingSelect = { ...this._pendingSelect, [index]: value };
+    clearTimeout(this._selectTimers[index]);
+    this._selectTimers[index] = setTimeout(() => {
+      delete this._selectTimers[index];
+      const rest = { ...this._pendingSelect };
+      delete rest[index];
+      this._pendingSelect = rest;
+    }, SELECT_PENDING_TIMEOUT);
   }
 
   protected override firstUpdated(): void {
@@ -200,6 +244,9 @@ export class MoreInfoControlsCard extends LitElement {
     super.disconnectedCallback();
     Object.values(this._timers).forEach(clearTimeout);
     this._timers = {};
+    Object.values(this._selectTimers).forEach(clearTimeout);
+    this._selectTimers = {};
+    this._pendingSelect = {};
   }
 
   public getCardSize(): number {
@@ -323,10 +370,15 @@ export class MoreInfoControlsCard extends LitElement {
   // Chips
   // ---------------------------------------------------------------------------
 
-  private _renderSelect(item: ControlItemConfig, stateObj: HassEntity) {
+  private _renderSelect(
+    item: ControlItemConfig,
+    stateObj: HassEntity,
+    index: number,
+  ) {
     const hass = this.hass!;
     const spec = this._selectSpec(item, stateObj);
     if (!spec) return nothing;
+    const current = this._pendingSelect[index] ?? spec.value(stateObj);
     const custom = normalizeOptions(item.options);
     const values = custom ? custom.map((o) => o.value) : spec.options(stateObj);
     const attribute =
@@ -373,7 +425,7 @@ export class MoreInfoControlsCard extends LitElement {
     return html`
       <ha-control-select-menu
         .label=${this._label(item, stateObj)}
-        .value=${spec.value(stateObj)}
+        .value=${current}
         .options=${options}
         .renderIcon=${
           item.icon || spec.attributeIcons === false ? undefined : renderIcon
@@ -381,7 +433,15 @@ export class MoreInfoControlsCard extends LitElement {
         .disabled=${stateObj.state === "unavailable"}
         @wa-select=${(ev: CustomEvent<{ item?: { value?: string } }>) => {
           const value = ev.detail?.item?.value;
-          if (value === undefined || value === spec.value(stateObj)) return;
+          if (value === undefined || value === current) return;
+          if (value !== spec.value(stateObj)) {
+            this._setPendingSelect(index, value);
+          } else {
+            // Back to the reported option: nothing left to wait for.
+            const rest = { ...this._pendingSelect };
+            delete rest[index];
+            this._pendingSelect = rest;
+          }
           this._call(item, spec.service(stateObj), spec.data(value), value);
         }}
       >
@@ -625,7 +685,7 @@ export class MoreInfoControlsCard extends LitElement {
     }
     switch (type) {
       case "select":
-        return this._renderSelect(item, stateObj);
+        return this._renderSelect(item, stateObj, index);
       case "toggle":
         return this._renderToggle(item, stateObj);
       case "number":

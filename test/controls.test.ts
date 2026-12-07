@@ -4,7 +4,7 @@ import {
   availableAttributes,
   ENTITY_SELECT,
 } from "../src/controls/attributes";
-import { inferControlType } from "../src/controls/items";
+import { inferControlType, unconfirmedSelects } from "../src/controls/items";
 import {
   autoStateControl,
   remountsStateCard,
@@ -139,5 +139,24 @@ describe("remountsStateCard", () => {
     { show_last_changed: false },
   ])("remounts when %o changes", (change) => {
     expect(remountsStateCard(base, { ...base, ...change })).toBe(true);
+  });
+});
+
+describe("unconfirmedSelects", () => {
+  it("keeps the choices the entities do not report yet", () => {
+    const reported: Record<number, string | undefined> = {
+      0: "vacuum",
+      2: "mop",
+    };
+    expect(
+      unconfirmedSelects(
+        { 0: "mop", 2: "mop", 3: "max" },
+        (index) => reported[index],
+      ),
+    ).toEqual({ 0: "mop", 3: "max" });
+  });
+
+  it("nothing pending: nothing to keep", () => {
+    expect(unconfirmedSelects({}, () => "a")).toEqual({});
   });
 });
