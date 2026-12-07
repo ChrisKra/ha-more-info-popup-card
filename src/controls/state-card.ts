@@ -43,6 +43,7 @@ import type {
 import { fireEvent } from "../ha/fire-event";
 import { isDefined, runNativeMethod } from "../ha/internals";
 import { ensureMoreInfoElements } from "./loader";
+import { canCleanAreas, openCleanAreas } from "./clean-areas";
 import type { PushLayout } from "./trigger-control";
 import { stateColorVars } from "../ha/color";
 import { resolveIconPath } from "../ha/icons";
@@ -142,6 +143,11 @@ export interface StateCardConfig extends LovelaceCardConfig {
    * dominant color of the cover) or a theme / CSS color.
    */
   seek_color?: string;
+  /**
+   * Vacuum: the native "Cleaning › By area" button under the status control
+   * (default true). Hide it to draw it in a controls card instead.
+   */
+  show_clean_areas?: boolean;
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -1012,29 +1018,15 @@ export class MoreInfoStateCard extends LitElement {
   }
 
   /**
-   * "Cleaning: by area" button. The view only exists inside a more-info
-   * (`show-child-view`, handled by the popup); elsewhere the native more-info
-   * opens instead.
+   * "Cleaning: by area" button (`clean-areas.ts`). Hidden with
+   * `show_clean_areas: false`, e.g. to draw it in a controls card next to
+   * other chips (`type: clean_areas`).
    */
   private _cleanAreas(stateObj: HassEntity) {
     const hass = this.hass!;
     const open = (ev: Event) => {
       ev.stopPropagation();
-      let unhandled = false;
-      const mark = () => {
-        unhandled = true;
-      };
-      window.addEventListener("show-child-view", mark);
-      const ran = runNativeMethod(
-        this.shadowRoot!,
-        "more-info-vacuum",
-        "_handleCleanAreas",
-        { stateObj, _i18n: { localize: hass.localize } },
-      );
-      window.removeEventListener("show-child-view", mark);
-      if (unhandled || !ran) {
-        fireEvent(this, "hass-more-info", { entityId: stateObj.entity_id });
-      }
+      openCleanAreas(this, hass, stateObj);
     };
     return html`
       <ha-more-info-control-select-container>
@@ -1114,7 +1106,8 @@ export class MoreInfoStateCard extends LitElement {
     if (
       domain === "vacuum" &&
       name === "vacuum_status" &&
-      supports(stateObj, VacuumFeature.CLEAN_AREA)
+      this._config?.show_clean_areas !== false &&
+      canCleanAreas(stateObj)
     ) {
       return this._cleanAreas(stateObj);
     }

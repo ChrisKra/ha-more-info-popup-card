@@ -1,4 +1,5 @@
 import { isDefined, whenDefined } from "../ha/internals";
+import { CLEAN_AREAS_LOAD } from "./clean-areas";
 
 /**
  * Native more-info controls are lazy chunks. `importMoreInfoControl(domain)`
@@ -26,3 +27,17 @@ export const CONTROLS_CARD_LOAD = [
   "light",
   ["ha-more-info-control-select-container", "ha-control-select-menu"],
 ] as const;
+
+/**
+ * What a controls card draws with: the chips container and select menu, and
+ * the native vacuum more-info for a `clean_areas` item (its area picker).
+ */
+export const controlsCardLoads = (
+  controls: readonly { type?: string }[] | undefined,
+): (readonly [string, readonly string[]])[] => [
+  CONTROLS_CARD_LOAD,
+  ...(Array.isArray(controls) &&
+  controls.some((item) => item?.type === "clean_areas")
+    ? [CLEAN_AREAS_LOAD]
+    : []),
+];

@@ -8,7 +8,7 @@
  * size.
  */
 import { CONTROLS_CARD_TYPE } from "./controls/controls-card";
-import { CONTROLS_CARD_LOAD, ensureMoreInfoElements } from "./controls/loader";
+import { controlsCardLoads, ensureMoreInfoElements } from "./controls/loader";
 import { STATE_CARD_TYPE, type StateCardConfig } from "./controls/state-card";
 import { stateCardLoads } from "./controls/state-controls";
 import { isDefined, whenDefined } from "./ha/internals";
@@ -74,8 +74,10 @@ const loadCard = (
     );
   }
   if (tag === CONTROLS_CARD_TYPE) {
-    const [domain, tags] = CONTROLS_CARD_LOAD;
-    return [ensureMoreInfoElements(domain, [...tags])];
+    const controls = (card as { controls?: { type?: string }[] }).controls;
+    return controlsCardLoads(controls).map(([domain, tags]) =>
+      ensureMoreInfoElements(domain, [...tags]),
+    );
   }
   // Another custom card: its resource may still be loading. A card can
   // also load what it draws with ahead of time (WLED card).

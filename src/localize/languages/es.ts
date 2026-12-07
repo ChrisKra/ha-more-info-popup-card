@@ -144,6 +144,9 @@ export const es: Record<keyof typeof en, string> = {
   "controls.show_cancel_helper":
     "Botón Cancelar bajo un script en ejecución (controles disparador y pulsador).",
   "controls.show_last_changed": "Mostrar último cambio",
+  "controls.show_clean_areas": "Mostrar Limpieza por zona",
+  "controls.show_clean_areas_helper":
+    "Aspiradora: el botón nativo Limpieza por zona. Ocúltalo para ponerlo en una tarjeta de controles (tipo Limpieza por zona) junto a otros chips.",
   "controls.state_override": "Texto del estado",
   "controls.state_override_helper":
     "Reemplaza el texto del estado y el texto del botón de los controles trigger, push, press y script.",
@@ -159,6 +162,7 @@ export const es: Record<keyof typeof en, string> = {
   "controls.type.number": "Número",
   "controls.type.button": "Botón (icono)",
   "controls.type.action": "Acción",
+  "controls.type.clean_areas": "Limpieza por zona (aspiradora)",
   "controls.attribute": "Atributo",
   "controls.attribute_helper":
     "Opciones del selector (efecto, modo predefinido, velocidad…).",

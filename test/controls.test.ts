@@ -73,6 +73,7 @@ describe("inferControlType", () => {
     [{ entity: "sensor.a" }, "action"],
     [{ name: "Go", tap_action: { action: "navigate" } }, "action"],
     [{ type: "button" as const, entity: "vacuum.a" }, "button"],
+    [{ type: "clean_areas" as const, entity: "vacuum.a" }, "clean_areas"],
   ])("%o → %s", (item, expected) => {
     expect(inferControlType(item)).toBe(expected);
   });

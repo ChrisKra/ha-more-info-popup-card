@@ -578,7 +578,7 @@ export const PAGES = [
           inPopup(
             "state_vacuum",
             "vacuum_status",
-            "Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.",
+            "Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup (`show_clean_areas: false` hides it, to put it in a controls card next to other chips with `type: clean_areas`). The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.",
             vacuum,
             [state(vacuum)],
           ),
@@ -1024,6 +1024,19 @@ export const PAGES = [
                   icon: "mdi:gesture-tap-button",
                 },
                 { entity: vacuum, attribute: "fan_speed" },
+              ]),
+            ],
+          ),
+          inPopup(
+            "clean_areas_row",
+            "Cleaning by area next to other chips",
+            "`type: clean_areas` draws the native Cleaning by area chip of a vacuum, so other chips can share its row; hide the one under the status control with `show_clean_areas: false` on the state card. It opens the native area view inside the popup. `name` and `value` replace its texts; nothing is drawn for a vacuum that cannot clean by area.",
+            vacuum,
+            [
+              state(vacuum, { show_clean_areas: false }),
+              controls([
+                { entity: "select.speed" },
+                { type: "clean_areas", entity: vacuum },
               ]),
             ],
           ),

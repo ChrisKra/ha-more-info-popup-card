@@ -7,7 +7,14 @@ import { NUMBER_DOMAINS, SELECT_DOMAINS, TOGGLE_DOMAINS } from "./attributes";
 import type { CardAppearance } from "./styles";
 import type { VisibilityCondition } from "../ha/visibility";
 
-export type ControlType = "select" | "toggle" | "number" | "action" | "button";
+export type ControlType =
+  | "select"
+  | "toggle"
+  | "number"
+  | "action"
+  | "button"
+  /** The native vacuum "Cleaning › By area" chip (`clean-areas.ts`). */
+  | "clean_areas";
 
 export interface ControlOption {
   value: string;

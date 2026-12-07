@@ -36,6 +36,7 @@ const h = hass(
     "media_player.tv": ["playing"],
     "media_player.atv": ["playing"],
     "remote.atv": ["on"],
+    "vacuum.robot": ["docked", { supported_features: 16384 | 4096 }],
   },
   {
     "media_player.atv": { device_id: "d", platform: "apple_tv" },
@@ -81,6 +82,24 @@ describe("stateCardOptions", () => {
       "button_layout",
     );
     expect(options({ entity: "button.a" })).not.toContain("show_cancel");
+  });
+
+  it("a vacuum: the Cleaning by area switch, only with its status control", () => {
+    expect(options({ entity: "vacuum.robot" })).toContain("show_clean_areas");
+    expect(options({ entity: "switch.a" })).not.toContain("show_clean_areas");
+    expect(options({ entity: "vacuum.robot", control: "none" })).not.toContain(
+      "show_clean_areas",
+    );
+  });
+
+  it("a clean_areas item: its value text besides the common fields", () => {
+    const fields = controlItemFields({
+      type: "clean_areas",
+      entity: "vacuum.a",
+    });
+    expect(fields).toContain("value");
+    expect(fields).not.toContain("options");
+    expect(fields).not.toContain("tap_action");
   });
 
   it("a media player without remote: only the remote picker", () => {

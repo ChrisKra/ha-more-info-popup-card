@@ -26,6 +26,7 @@
   - [Number steppers](#number-steppers)
   - [Action chips](#action-chips)
   - [Command buttons](#command-buttons)
+  - [Cleaning by area next to other chips](#cleaning-by-area-next-to-other-chips)
   - [Missing or unavailable entities](#missing-or-unavailable-entities)
   - [Many chips](#many-chips)
   - [Wrap on phones](#wrap-on-phones)
@@ -382,6 +383,23 @@ controls:
     icon: mdi:gesture-tap-button
   - entity: vacuum.demo_vacuum_0_ground_floor
     attribute: fan_speed
+```
+
+### Cleaning by area next to other chips
+
+`type: clean_areas` draws the native Cleaning by area chip of a vacuum, so other chips can share its row; hide the one under the status control with `show_clean_areas: false` on the state card. It opens the native area view inside the popup. `name` and `value` replace its texts; nothing is drawn for a vacuum that cannot clean by area.
+
+<sub>Shown inside a popup bound to `vacuum.demo_vacuum_0_ground_floor`.</sub>
+
+```yaml
+- type: custom:more-info-state-card
+  entity: vacuum.demo_vacuum_0_ground_floor
+  show_clean_areas: false
+- type: custom:more-info-controls-card
+  controls:
+    - entity: select.speed
+    - type: clean_areas
+      entity: vacuum.demo_vacuum_0_ground_floor
 ```
 
 ### Missing or unavailable entities

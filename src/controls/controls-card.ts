@@ -4,7 +4,7 @@
  * as a composable card. Each chip can be a native select menu, a toggle,
  * a number stepper or an action, and can be renamed, re-iconed and filtered.
  */
-import { mdiChevronRight, mdiMinus, mdiPlus } from "@mdi/js";
+import { mdiChevronRight, mdiMinus, mdiPlus, mdiTextureBox } from "@mdi/js";
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
@@ -38,7 +38,8 @@ import {
   type ControlItemConfig,
   type ControlsCardConfig,
 } from "./items";
-import { CONTROLS_CARD_LOAD, ensureMoreInfoElements } from "./loader";
+import { controlsCardLoads, ensureMoreInfoElements } from "./loader";
+import { canCleanAreas, openCleanAreas } from "./clean-areas";
 import { isDefined } from "../ha/internals";
 import { CONTROLS_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, chipStyles } from "./styles";
@@ -183,12 +184,14 @@ export class MoreInfoControlsCard extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     // Usually preloaded by the popup: draw in the first update.
-    const [domain, tags] = CONTROLS_CARD_LOAD;
-    if (tags.every(isDefined)) {
+    const loads = controlsCardLoads(this._config?.controls);
+    if (loads.every(([, tags]) => tags.every(isDefined))) {
       this._ready = true;
       return;
     }
-    ensureMoreInfoElements(domain, [...tags]).then(() => {
+    Promise.all(
+      loads.map(([domain, tags]) => ensureMoreInfoElements(domain, [...tags])),
+    ).then(() => {
       this._ready = true;
     });
   }
@@ -566,9 +569,48 @@ export class MoreInfoControlsCard extends LitElement {
     `;
   }
 
+  /**
+   * `type: clean_areas`: the native "Cleaning › By area" chip of a vacuum,
+   * so other chips can share its row (hide it in the state card with
+   * `show_clean_areas: false`). Nothing for a vacuum that cannot clean by
+   * area, like the native more-info.
+   */
+  private _renderCleanAreas(
+    item: ControlItemConfig,
+    stateObj: HassEntity | undefined,
+  ) {
+    if (!stateObj || !canCleanAreas(stateObj)) return nothing;
+    const hass = this.hass!;
+    const open = (ev: Event) => {
+      ev.stopPropagation();
+      openCleanAreas(this, hass, stateObj);
+    };
+    return html`
+      <button
+        class="chip action"
+        ?disabled=${stateObj.state === "unavailable"}
+        @click=${open}
+      >
+        <div class="icon">${this._icon(item, undefined, mdiTextureBox)}</div>
+        <div class="content">
+          <p class="label">
+            ${item.name ?? hass.localize("ui.dialogs.more_info_control.vacuum.cleaning")}
+          </p>
+          <p class="value">
+            ${item.value ?? hass.localize("ui.dialogs.more_info_control.vacuum.by_area")}
+          </p>
+        </div>
+        <div class="icon">
+          <ha-svg-icon .path=${mdiChevronRight}></ha-svg-icon>
+        </div>
+      </button>
+    `;
+  }
+
   private _renderItem(item: ControlItemConfig, index: number) {
     const stateObj = this._stateObj(item);
     const type = inferControlType(item);
+    if (type === "clean_areas") return this._renderCleanAreas(item, stateObj);
     if (type === "action") return this._renderAction(item, stateObj);
     if (type === "button") return this._renderButton(item, stateObj);
     if (!stateObj) {

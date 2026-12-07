@@ -128,6 +128,7 @@ export const stateCardOptions = (
     ["audio_entity", withRemote],
     ["haptics", withRemote],
     ["seek_color", withRemote],
+    ["show_clean_areas", control === "vacuum_status"],
   ];
   return new Set([
     "entity",
@@ -187,6 +188,7 @@ const stateCardSchema = (hass: HomeAssistant | undefined): FormField[] => [
       { name: "show_state", selector: { boolean: {} } },
       { name: "show_last_changed", selector: { boolean: {} } },
       { name: "show_cancel", selector: { boolean: {} } },
+      { name: "show_clean_areas", selector: { boolean: {} } },
     ],
   },
   { name: "state_override", selector: { text: {} } },
@@ -239,7 +241,10 @@ const field = (key: string, selector: unknown, required = false) => ({
 const CONTROL_ITEM_FIELDS = () => ({
   type: field(
     "type",
-    select(["select", "toggle", "number", "action", "button"], "controls.type"),
+    select(
+      ["select", "toggle", "number", "action", "button", "clean_areas"],
+      "controls.type",
+    ),
   ),
   entity: field("entity", { entity: {} }),
   attribute: field(
@@ -274,6 +279,7 @@ const TYPE_FIELDS: Record<ControlType, readonly string[]> = {
   number: ["attribute", "min", "max", "step", "perform_action", "data_key"],
   action: ["value", "tap_action", "show_arrow"],
   button: ["tap_action", "perform_action"],
+  clean_areas: ["value"],
 };
 
 /**

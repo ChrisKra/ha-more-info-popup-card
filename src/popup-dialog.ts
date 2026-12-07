@@ -839,14 +839,21 @@ export class MoreInfoPopupDialog extends LitElement {
                     slot="icon"
                     .path=${deviceType === "service" ? mdiTransitConnectionVariant : mdiDevices}
                   ></ha-svg-icon>
-                  ${hass.localize(
-                    "ui.dialogs.more_info_control.device_or_service_info",
-                    {
-                      type: hass.localize(
-                        `ui.dialogs.more_info_control.device_type.${deviceType}`,
-                      ),
-                    },
-                  )}
+                  ${
+                    // Current frontend: "Device info" / "Service info". The
+                    // older combined key is kept for frontends that had it.
+                    hass.localize(
+                      `ui.dialogs.more_info_control.${deviceType}_info`,
+                    ) ||
+                    hass.localize(
+                      "ui.dialogs.more_info_control.device_or_service_info",
+                      {
+                        type: hass.localize(
+                          `ui.dialogs.more_info_control.device_type.${deviceType}`,
+                        ),
+                      },
+                    )
+                  }
                 </ha-dropdown-item>
               `
             : nothing

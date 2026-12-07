@@ -141,6 +141,9 @@ export const en = {
   "controls.show_cancel_helper":
     "Cancel button under a running script (trigger and push controls).",
   "controls.show_last_changed": "Show last changed",
+  "controls.show_clean_areas": "Show Cleaning by area",
+  "controls.show_clean_areas_helper":
+    "Vacuum: the native Cleaning by area button. Hide it to put it in a controls card (type Cleaning by area) next to other chips.",
   "controls.state_override": "State text",
   "controls.state_override_helper":
     "Replaces the state text, and the button text of the trigger, push, press and script controls.",
@@ -156,6 +159,7 @@ export const en = {
   "controls.type.number": "Number",
   "controls.type.button": "Button (icon)",
   "controls.type.action": "Action",
+  "controls.type.clean_areas": "Cleaning by area (vacuum)",
   "controls.attribute": "Attribute",
   "controls.attribute_helper":
     "Options shown in the select (effect, preset mode, fan speed…).",

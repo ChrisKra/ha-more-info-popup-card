@@ -227,7 +227,7 @@ entity: water_heater.demo_water_heater_celsius
 
 ### vacuum_status
 
-Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.
+Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup (`show_clean_areas: false` hides it, to put it in a controls card next to other chips with `type: clean_areas`). The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.
 
 ![vacuum_status](images/state_vacuum.png)
 
